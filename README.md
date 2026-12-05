@@ -55,7 +55,7 @@ screen gold dust drifts up, and every half minute or so one easter egg visits (n
 a golden snitch that wanders for a few seconds and slips away, a wizard (occasionally two) on a
 broomstick, an owl towing a banner with the days until Christmas (a short line when Christmas mode
 is off), or, rarely, a silver stag Patronus. Opening an app tile casts a spell: sparks and the
-spell's name rise from the tile, then the app opens. Photos get a gilt frame, a candle-lit
+spell's name rise from the tile, then the app opens. Photos get a gilt frame (left out when Christmas mode is on too), a candle-lit
 vignette and a slow drift ("moving portraits"), the clock sits on aged parchment in ink, and type
 is Cinzel (bundled under the SIL OFL, see `app/src/main/assets/fonts/OFL-Cinzel.txt`).
 
@@ -63,8 +63,9 @@ Each of these has its own On/Off row under Settings → **Harry Potter**: Harry 
 portraits, Parchment clock, Spell on launch, Golden snitch, Wizards on brooms, Owl post, Patronus
 and Hogwarts font. The TV screensaver gets the same overlays, frame and countdown, so the
 photo-only screen keeps both themes. It is independent of *Christmas theme* and the two combine:
-snow and lights stay, flyers keep below the light string, and the countdown reads "N days until
-Christmas at Hogwarts".
+snow and lights stay, flyers keep below the light string, the clock shrinks to a small round
+badge at the top left (time and short date) with the countdown as a caption under it, and the
+countdown reads "N days until Christmas at Hogwarts".
 
 On the Chromecast with Google TV the stock launcher (`launcherx`) and the setup app
 (`setupwraith`) must stay enabled: disabling them breaks phone casting after a reboot, and

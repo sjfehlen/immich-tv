@@ -160,8 +160,10 @@ final class Slideshow {
             candlelight = PortraitFrame.candlelight(ctx);
             root.addView(candlelight, new FrameLayout.LayoutParams(
                     FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
-            root.addView(new PortraitFrame(ctx, prefs.christmas), new FrameLayout.LayoutParams(
-                    FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+            if (!prefs.christmas) { // no gilt frame when the lights and snow already fill the edges
+                root.addView(new PortraitFrame(ctx), new FrameLayout.LayoutParams(
+                        FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+            }
         }
 
         // Soft gradient at the bottom so the clock and caption stay readable on bright photos.
