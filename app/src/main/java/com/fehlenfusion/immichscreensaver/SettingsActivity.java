@@ -26,7 +26,17 @@ public final class SettingsActivity extends Activity {
     private Backdrop backdrop;
     private TextView subtitle;
     private Glass.Row preview, order, duration, style, zoom, clock, info, dim;
-    private Glass.Row homeBg, idle, christmas, harryPotter;
+    private Glass.Row homeBg, idle, christmas;
+    /** Refreshes the On/Off value of each Harry Potter option row. */
+    private final java.util.List<Runnable> flagViews = new java.util.ArrayList<>();
+
+    private interface Getter {
+        boolean get();
+    }
+
+    private interface Setter {
+        void set(boolean on);
+    }
     private Glass.Row immich, albums, jellyfin, homeAssistant;
     private Glass.Row screensaverStatus, nowPlayingStatus, homeButtonStatus;
     private ScrollView content;
@@ -121,11 +131,20 @@ public final class SettingsActivity extends Activity {
         homeBg = Glass.add(home, Glass.row(this, "Background", v -> { prefs.homePhotos = !prefs.homePhotos; save(); }));
         idle = Glass.add(home, Glass.row(this, "Hide apps when idle", v -> { prefs.nextIdle(); save(); }));
         christmas = Glass.add(home, Glass.row(this, "Christmas theme", v -> { prefs.christmas = !prefs.christmas; save(); }));
-        harryPotter = Glass.add(home, Glass.row(this, "Harry Potter mode", v -> {
-            prefs.harryPotter = !prefs.harryPotter;
-            save();
-            recreate(); // every card and row here is drawn in the new look
-        }));
+
+        LinearLayout hp = section(list, "Harry Potter");
+        // Mode and font change how every row here is drawn, so those two reopen this screen.
+        flag(hp, "Harry Potter mode", () -> prefs.harryPotter, on -> prefs.harryPotter = on, true);
+        flag(hp, "Moving portraits", () -> prefs.hpPortraits, on -> prefs.hpPortraits = on, false)
+                .detail("Gold frame and a slow drift on photos");
+        flag(hp, "Parchment clock", () -> prefs.hpParchment, on -> prefs.hpParchment = on, false);
+        flag(hp, "Spell on launch", () -> prefs.hpSpells, on -> prefs.hpSpells = on, false);
+        flag(hp, "Golden snitch", () -> prefs.hpSnitch, on -> prefs.hpSnitch = on, false);
+        flag(hp, "Wizards on brooms", () -> prefs.hpWizards, on -> prefs.hpWizards = on, false);
+        flag(hp, "Owl post", () -> prefs.hpOwl, on -> prefs.hpOwl = on, false)
+                .detail("Days until Christmas when that theme is on");
+        flag(hp, "Patronus", () -> prefs.hpPatronus, on -> prefs.hpPatronus = on, false);
+        flag(hp, "Hogwarts font", () -> prefs.hpFont, on -> prefs.hpFont = on, true);
 
         LinearLayout accounts = section(list, "Accounts");
         jellyfin = Glass.add(accounts, Glass.row(this, "Jellyfin",
@@ -139,7 +158,7 @@ public final class SettingsActivity extends Activity {
         nowPlayingStatus = Glass.add(system, Glass.row(this, "Now playing controls", null));
         homeButtonStatus = Glass.add(system, Glass.row(this, "Home button", null));
 
-        buildToc(toc, new String[]{"Screensaver", "Home screen", "Accounts", "System"});
+        buildToc(toc, new String[]{"Screensaver", "Home screen", "Harry Potter", "Accounts", "System"});
         return root;
     }
 
@@ -186,6 +205,17 @@ public final class SettingsActivity extends Activity {
         return card;
     }
 
+    /** An On/Off row bound to one preference; {@code reopen} redraws this screen after the change. */
+    private Glass.Row flag(LinearLayout card, String title, Getter get, Setter set, boolean reopen) {
+        final Glass.Row row = Glass.add(card, Glass.row(this, title, v -> {
+            set.set(!get.get());
+            save();
+            if (reopen) recreate();
+        }));
+        flagViews.add(() -> row.value(onOff(get.get())));
+        return row;
+    }
+
     private FrameLayout.LayoutParams match() {
         return new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT,
                 FrameLayout.LayoutParams.MATCH_PARENT);
@@ -225,7 +255,7 @@ public final class SettingsActivity extends Activity {
         homeBg.value(prefs.homePhotos ? "Photos" : "Gradient");
         idle.value(Prefs.idleLabel(prefs.homeIdleSec));
         christmas.value(onOff(prefs.christmas));
-        harryPotter.value(onOff(prefs.harryPotter));
+        for (Runnable r : flagViews) r.run();
         JellyfinConfig jf = JellyfinConfig.load(this);
         jellyfin.value(jf.isConnected()
                 ? (jf.userName == null || jf.userName.isEmpty() ? "Connected" : jf.userName) : "Set up");

@@ -34,6 +34,20 @@ final class Prefs {
      * glass. Independent of {@link #christmas}; both can be on at once.
      */
     boolean harryPotter = false;
+    // Harry Potter extras, each switchable in Settings (they only apply while the mode is on).
+    /** Gold frame, candle-lit vignette and a slow living drift on the photos. */
+    boolean hpPortraits = true;
+    /** The home clock on aged parchment with ink type. */
+    boolean hpParchment = true;
+    /** A spell and a burst of sparks when an app tile is opened. */
+    boolean hpSpells = true;
+    /** Easter eggs that fly across now and then. */
+    boolean hpSnitch = true;
+    boolean hpWizards = true;
+    boolean hpOwl = true;
+    boolean hpPatronus = true;
+    /** Cinzel, bundled with the app, instead of the system serif. */
+    boolean hpFont = true;
     /** Seconds of no remote input before the home screen fades to photos only; 0 = never. */
     int homeIdleSec = 30;
     static final int[] IDLE_SEC = {15, 30, 60, 120, 0};
@@ -51,14 +65,29 @@ final class Prefs {
         r.homePhotos = p.getBoolean("homePhotos", r.homePhotos);
         r.christmas = p.getBoolean("christmas", r.christmas);
         r.harryPotter = p.getBoolean("harryPotter", r.harryPotter);
-        Hogwarts.active = r.harryPotter; // the drawing helpers read this, so it tracks every load
+        r.hpPortraits = p.getBoolean("hpPortraits", r.hpPortraits);
+        r.hpParchment = p.getBoolean("hpParchment", r.hpParchment);
+        r.hpSpells = p.getBoolean("hpSpells", r.hpSpells);
+        r.hpSnitch = p.getBoolean("hpSnitch", r.hpSnitch);
+        r.hpWizards = p.getBoolean("hpWizards", r.hpWizards);
+        r.hpOwl = p.getBoolean("hpOwl", r.hpOwl);
+        r.hpPatronus = p.getBoolean("hpPatronus", r.hpPatronus);
+        r.hpFont = p.getBoolean("hpFont", r.hpFont);
+        r.mirrorTheme(ctx); // the drawing helpers read these, so they track every load
         r.homeIdleSec = Math.max(0, p.getInt("homeIdle", r.homeIdleSec));
         if (r.durationSec < 5) r.durationSec = 20;
         return r;
     }
 
-    void save(Context ctx) {
+    private void mirrorTheme(Context ctx) {
         Hogwarts.active = harryPotter;
+        Hogwarts.fancyFont = hpFont;
+        Hogwarts.parchment = hpParchment;
+        Hogwarts.init(ctx);
+    }
+
+    void save(Context ctx) {
+        mirrorTheme(ctx);
         ctx.getSharedPreferences(FILE, Context.MODE_PRIVATE).edit()
                 .putInt("duration", durationSec)
                 .putInt("style", style)
@@ -70,6 +99,14 @@ final class Prefs {
                 .putBoolean("homePhotos", homePhotos)
                 .putBoolean("christmas", christmas)
                 .putBoolean("harryPotter", harryPotter)
+                .putBoolean("hpPortraits", hpPortraits)
+                .putBoolean("hpParchment", hpParchment)
+                .putBoolean("hpSpells", hpSpells)
+                .putBoolean("hpSnitch", hpSnitch)
+                .putBoolean("hpWizards", hpWizards)
+                .putBoolean("hpOwl", hpOwl)
+                .putBoolean("hpPatronus", hpPatronus)
+                .putBoolean("hpFont", hpFont)
                 .putInt("homeIdle", homeIdleSec)
                 .apply();
     }

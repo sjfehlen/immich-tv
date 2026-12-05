@@ -51,10 +51,20 @@ The slideshow runs only while the home screen is visible. *Christmas theme* (Set
 *Harry Potter mode* (Settings → Home screen, off by default) swaps the glass look for candle-lit
 leather panels with gold trim and serif type on every screen (home, Settings, All apps, menus, now
 playing); focused tiles get a gold rim and a gold-glowing shadow instead of the gloss. Over the home
-screen gold dust drifts up, and now and then there is an easter egg: a golden snitch drifts in,
-wanders for a few seconds and slips away, or a wizard (occasionally two) sweeps across on a
-broomstick. It is independent of *Christmas theme* and the two combine: snow and lights stay, the
-wizards fly below the light string, and the countdown reads "N days until Christmas at Hogwarts".
+screen gold dust drifts up, and every half minute or so one easter egg visits (never two at once):
+a golden snitch that wanders for a few seconds and slips away, a wizard (occasionally two) on a
+broomstick, an owl towing a banner with the days until Christmas (a short line when Christmas mode
+is off), or, rarely, a silver stag Patronus. Opening an app tile casts a spell: sparks and the
+spell's name rise from the tile, then the app opens. Photos get a gilt frame, a candle-lit
+vignette and a slow drift ("moving portraits"), the clock sits on aged parchment in ink, and type
+is Cinzel (bundled under the SIL OFL, see `app/src/main/assets/fonts/OFL-Cinzel.txt`).
+
+Each of these has its own On/Off row under Settings → **Harry Potter**: Harry Potter mode, Moving
+portraits, Parchment clock, Spell on launch, Golden snitch, Wizards on brooms, Owl post, Patronus
+and Hogwarts font. The TV screensaver gets the same overlays, frame and countdown, so the
+photo-only screen keeps both themes. It is independent of *Christmas theme* and the two combine:
+snow and lights stay, flyers keep below the light string, and the countdown reads "N days until
+Christmas at Hogwarts".
 
 On the Chromecast with Google TV the stock launcher (`launcherx`) and the setup app
 (`setupwraith`) must stay enabled: disabling them breaks phone casting after a reboot, and

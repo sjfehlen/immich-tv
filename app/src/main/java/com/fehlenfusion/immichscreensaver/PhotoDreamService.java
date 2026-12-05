@@ -31,6 +31,17 @@ public final class PhotoDreamService extends DreamService {
 
         FrameLayout root = new FrameLayout(this);
         root.addView(slideshow.getView(), new FrameLayout.LayoutParams(-1, -1));
+        // Same festive layers as the home screen, so the photo-only screensaver keeps its themes.
+        if (prefs.christmas) {
+            ChristmasView snow = new ChristmasView(this);
+            snow.setActive(true);
+            root.addView(snow, new FrameLayout.LayoutParams(-1, -1));
+        }
+        if (prefs.harryPotter) {
+            HogwartsView magic = new HogwartsView(this);
+            magic.setActive(true, prefs.christmas, prefs);
+            root.addView(magic, new FrameLayout.LayoutParams(-1, -1));
+        }
         nowPlaying = new NowPlaying(this, this::onNowPlaying);
         npView = new NowPlayingView(this, false, nowPlaying);
         npView.setVisibility(View.GONE);

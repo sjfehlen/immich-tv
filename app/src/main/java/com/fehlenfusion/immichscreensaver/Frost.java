@@ -21,6 +21,7 @@ final class Frost {
 
     private final View target;
     private final float radius;
+    private boolean parchment;
     private View source;
     private Bitmap snapshot;
     private final Runnable refresh = this::refresh;
@@ -93,7 +94,19 @@ final class Frost {
         snapshot = null;
     }
 
+    /** The clock panel: aged parchment instead of leather while Harry Potter mode allows it. */
+    void setParchment(boolean on) {
+        parchment = on;
+    }
+
     private Drawable layers(Drawable blurred) {
+        if (Hogwarts.active && parchment && Hogwarts.parchment) {
+            GradientDrawable paper = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+                    new int[]{Hogwarts.PARCHMENT_TOP, Hogwarts.PARCHMENT_BOTTOM});
+            paper.setCornerRadius(radius);
+            paper.setStroke(Tiles.dp(target.getContext(), 2), 0xFF8A6A12);
+            return paper;
+        }
         if (Hogwarts.active) {
             GradientDrawable leather = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
                     new int[]{Hogwarts.LEATHER_TOP, Hogwarts.LEATHER_BOTTOM});

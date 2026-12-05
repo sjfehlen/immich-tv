@@ -85,6 +85,8 @@ final class Slideshow {
             photo.animate().cancel();
             photo.setScaleX(1f);
             photo.setScaleY(1f);
+            photo.setTranslationX(0f);
+            photo.setTranslationY(0f);
             photo.setImageDrawable(null);
             blur.setImageDrawable(null);
         }
@@ -100,6 +102,10 @@ final class Slideshow {
     private final TextView hint;
     private final TextView infoView;
     private final int burnInShiftPx;
+    /** Harry Potter "moving pictures": gilt frame, candle-lit vignette and a slow living drift. */
+    private final boolean portraits;
+    private android.animation.ValueAnimator flicker;
+    private View candlelight;
     private int front;
 
     private ExecutorService executor;
@@ -149,6 +155,15 @@ final class Slideshow {
             layers[i] = l;
         }
 
+        portraits = prefs.harryPotter && prefs.hpPortraits;
+        if (portraits) {
+            candlelight = PortraitFrame.candlelight(ctx);
+            root.addView(candlelight, new FrameLayout.LayoutParams(
+                    FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+            root.addView(new PortraitFrame(ctx), new FrameLayout.LayoutParams(
+                    FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+        }
+
         // Soft gradient at the bottom so the clock and caption stay readable on bright photos.
         View scrim = new View(ctx);
         scrim.setBackground(new GradientDrawable(GradientDrawable.Orientation.BOTTOM_TOP,
@@ -178,6 +193,16 @@ final class Slideshow {
         date.setVisibility(prefs.clock == Prefs.CLOCK_FULL ? View.VISIBLE : View.GONE);
         clockBox.addView(time);
         clockBox.addView(date);
+        if (prefs.christmas && !embedded && prefs.clock != Prefs.CLOCK_OFF) {
+            // The home screen shows this itself; on the screensaver it goes under the clock.
+            TextView countdown = new TextView(ctx);
+            style(countdown, 20);
+            countdown.setTextColor(0xFFFFD54F);
+            int days = ChristmasView.daysUntilChristmas(java.util.Calendar.getInstance());
+            countdown.setText(prefs.harryPotter ? ChristmasView.hogwartsCountdownLabel(days)
+                    : ChristmasView.countdownLabel(days));
+            clockBox.addView(countdown);
+        }
         clockBox.addView(hint);
         FrameLayout.LayoutParams clp = new FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT,
@@ -214,7 +239,8 @@ final class Slideshow {
     }
 
     private static void style(TextView tv, int sp) {
-        tv.setTextColor(Color.WHITE);
+        tv.setTextColor(Hogwarts.tint(Color.WHITE));
+        if (Hogwarts.active) tv.setTypeface(Hogwarts.bold());
         tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp);
         tv.setShadowLayer(8f, 0f, 2f, 0xCC000000);
     }
@@ -223,6 +249,16 @@ final class Slideshow {
 
     void start() {
         if (running) return;
+        if (candlelight != null && flicker == null) {
+            // Slow, uneven breathing of the vignette: the picture seems candle-lit.
+            flicker = android.animation.ValueAnimator.ofFloat(0.55f, 1f);
+            flicker.setDuration(2300);
+            flicker.setRepeatCount(android.animation.ValueAnimator.INFINITE);
+            flicker.setRepeatMode(android.animation.ValueAnimator.REVERSE);
+            flicker.setInterpolator(new android.view.animation.AccelerateDecelerateInterpolator());
+            flicker.addUpdateListener(a -> candlelight.setAlpha((Float) a.getAnimatedValue()));
+            flicker.start();
+        }
         Config cfg = Config.load(ctx);
         if (!cfg.isComplete()) {
             showHint("Open Immich Screensaver on this TV to set it up.");
@@ -244,6 +280,10 @@ final class Slideshow {
     void stop() {
         running = false;
         session++;
+        if (flicker != null) {
+            flicker.cancel();
+            flicker = null;
+        }
         handler.removeCallbacksAndMessages(null);
         if (executor != null) {
             executor.shutdownNow();
@@ -362,7 +402,21 @@ final class Slideshow {
         in.blur.setImageBitmap(current.blur);
         in.setAlpha(0f);
 
-        if (prefs.zoom) {
+        if (portraits) {
+            // Moving picture: a slow push-in with a little sideways sway, never quite still.
+            float pw = root.getWidth(), ph = root.getHeight();
+            in.photo.setPivotX(pw * (0.3f + 0.4f * random.nextFloat()));
+            in.photo.setPivotY(ph * (0.3f + 0.4f * random.nextFloat()));
+            in.photo.setScaleX(1f);
+            in.photo.setScaleY(1f);
+            in.photo.setTranslationX(0f);
+            in.photo.setTranslationY(0f);
+            in.photo.animate().scaleX(1.05f).scaleY(1.05f)
+                    .translationX((random.nextFloat() - 0.5f) * pw * 0.025f)
+                    .translationY((random.nextFloat() - 0.5f) * ph * 0.02f)
+                    .setDuration(prefs.durationSec * 1000L + 2 * FADE_MS)
+                    .setInterpolator(new LinearInterpolator());
+        } else if (prefs.zoom) {
             // Slow "Ken Burns" push-in around a random point.
             in.photo.setPivotX(root.getWidth() * (0.3f + 0.4f * random.nextFloat()));
             in.photo.setPivotY(root.getHeight() * (0.3f + 0.4f * random.nextFloat()));

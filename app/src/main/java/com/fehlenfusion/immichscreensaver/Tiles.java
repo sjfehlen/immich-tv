@@ -35,7 +35,7 @@ final class Tiles {
 
     /** The one title weight: medium sans, or bold serif in Harry Potter mode. */
     static Typeface medium() {
-        return Hogwarts.active ? Hogwarts.SERIF_BOLD : MEDIUM;
+        return Hogwarts.active ? Hogwarts.bold() : MEDIUM;
     }
 
     /** Last D-pad key on the home/all-apps screens, so a newly focused tile can tilt toward it. */
@@ -269,7 +269,7 @@ final class Tiles {
         t.setText(s);
         t.setTextColor(Hogwarts.tint(color));
         t.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp);
-        if (Hogwarts.active) t.setTypeface(Hogwarts.SERIF);
+        if (Hogwarts.active) t.setTypeface(Hogwarts.regular());
         shadow(t);
         return t;
     }

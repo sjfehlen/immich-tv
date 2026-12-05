@@ -70,6 +70,11 @@ public final class HomeActivity extends Activity {
     private TextClock dateView, timeView;
     private boolean themeOn;
     private boolean hogwartsOn;
+    private boolean spellsOn;
+    private boolean casting;
+    private int styleKey = -1;
+    /** How long a tile's spell plays before its app opens. */
+    private static final long SPELL_MS = 650;
     /** Which look the Settings / All apps tiles were built in; they are rebuilt when it changes. */
     private boolean utilityTilesHogwarts;
     private final Runnable tickCountdown = this::updateCountdown;
@@ -118,7 +123,7 @@ public final class HomeActivity extends Activity {
         super.onResume();
         Prefs prefs = Prefs.load(this);
         idleSec = prefs.homeIdleSec;
-        applyTheme(prefs.christmas, prefs.harryPotter);
+        applyTheme(prefs);
         showChrome(false);
     }
 
@@ -513,6 +518,7 @@ public final class HomeActivity extends Activity {
         face.setPadding(Tiles.dp(this, 16), Tiles.dp(this, 10), Tiles.dp(this, 20), Tiles.dp(this, 12));
         Tiles.rounded(face, Tiles.dp(this, Tiles.RADIUS_DP));
         clockFrost = new Frost(face, Tiles.dp(this, Tiles.RADIUS_DP));
+        clockFrost.setParchment(true); // aged paper in Harry Potter mode, if that option is on
         clockFrost.setSource(photoHost);
         // Same type system as the cards: medium for the date line, regular numerals (light looked
         // thin next to the card's medium titles).
@@ -638,10 +644,15 @@ public final class HomeActivity extends Activity {
      * gains "at Hogwarts" when both are on), the clock's type and panels, and the gradient shown
      * when photos are off or offline.
      */
-    private void applyTheme(boolean christmas, boolean harryPotter) {
-        boolean restyle = harryPotter != hogwartsOn;
+    private void applyTheme(Prefs p) {
+        boolean christmas = p.christmas, harryPotter = p.harryPotter;
+        // Anything that changes how the clock panel and type are drawn.
+        int key = (harryPotter ? 1 : 0) | (p.hpParchment ? 2 : 0) | (p.hpFont ? 4 : 0);
+        boolean restyle = key != styleKey;
+        styleKey = key;
         xmas.setActive(christmas);
-        hogwarts.setActive(harryPotter, christmas);
+        hogwarts.setActive(harryPotter, christmas, p);
+        spellsOn = harryPotter && p.hpSpells;
         themeOn = christmas;
         hogwartsOn = harryPotter;
         countdown.setVisibility(christmas ? View.VISIBLE : View.GONE);
@@ -655,11 +666,18 @@ public final class HomeActivity extends Activity {
         rootView.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR, gradient));
 
         if (restyle) { // switched since these views were built: redraw panels and type
+            // Parchment clock: ink on paper, no drop shadow; otherwise light type on the panel.
+            boolean ink = harryPotter && p.hpParchment;
             dateView.setTypeface(Tiles.medium());
-            dateView.setTextColor(Hogwarts.tint(0xD9FFFFFF));
-            timeView.setTypeface(harryPotter ? Hogwarts.SERIF : Typeface.create("sans-serif", Typeface.NORMAL));
-            timeView.setTextColor(Hogwarts.tint(Color.WHITE));
+            dateView.setTextColor(ink ? Hogwarts.INK_SOFT : Hogwarts.tint(0xD9FFFFFF));
+            timeView.setTypeface(harryPotter ? Hogwarts.bold() : Typeface.create("sans-serif", Typeface.NORMAL));
+            timeView.setTextColor(ink ? Hogwarts.INK : Hogwarts.tint(Color.WHITE));
             countdown.setTypeface(Tiles.medium());
+            countdown.setTextColor(ink ? Hogwarts.INK_RED : 0xFFFFD54F);
+            for (TextView t : new TextView[]{dateView, timeView, countdown}) {
+                if (ink) t.setShadowLayer(0f, 0f, 0f, 0);
+                else Tiles.shadow(t);
+            }
             for (MediaRow r : rows) {
                 TextView head = (TextView) r.view.getChildAt(0);
                 head.setTypeface(Tiles.medium());
@@ -668,6 +686,27 @@ public final class HomeActivity extends Activity {
             clockFrost.restyle();
             npView.restyle();
         }
+    }
+
+    /**
+     * Runs {@code go}, first letting the tile cast a spell when Harry Potter mode and its spell
+     * option are on: sparks and the spell's name rise from the tile, then the app opens.
+     */
+    private void castThen(View tile, Runnable go) {
+        if (!spellsOn) {
+            go.run();
+            return;
+        }
+        if (casting) return; // a second press while the spell plays is ignored
+        casting = true;
+        int[] a = new int[2], b = new int[2];
+        tile.getLocationInWindow(a);
+        hogwarts.getLocationInWindow(b);
+        hogwarts.castSpell(a[0] - b[0] + tile.getWidth() / 2f, a[1] - b[1] + tile.getHeight() / 2f);
+        handler.postDelayed(() -> {
+            casting = false;
+            go.run();
+        }, SPELL_MS);
     }
 
     /** The settings tile's menu: a frosted panel floating above the tile. */
@@ -755,13 +794,13 @@ public final class HomeActivity extends Activity {
             final HaScripts.Script script = HaScripts.find(pkg);
             if (script != null) {
                 tile = Tiles.scriptTile(this, script);
-                tile.setOnClickListener(v -> runScript(script));
+                tile.setOnClickListener(v -> castThen(v, () -> runScript(script)));
                 label = script.label;
             } else {
                 final AppsRepo.App a = appsByPkg.get(pkg);
                 if (a == null) continue; // uninstalled
                 tile = Tiles.appTile(this, a);
-                tile.setOnClickListener(v -> launch(a));
+                tile.setOnClickListener(v -> castThen(v, () -> launch(a)));
                 label = a.label;
             }
             tile.setTag(pkg);
