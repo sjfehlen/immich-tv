@@ -10,14 +10,13 @@ import android.graphics.Shader;
 import android.os.SystemClock;
 import android.view.View;
 
-import java.util.Calendar;
 import java.util.Random;
 
 /**
  * Harry Potter overlay, built as easter eggs: most of the time only a little gold dust drifts up.
  * Every so often one visitor crosses the screen (never two kinds at once): a golden snitch that
- * wanders and slips away, a wizard (sometimes two) on a broomstick, an owl towing a banner with
- * the days left until Christmas, or, rarely, a silver stag Patronus. Each kind can be switched off
+ * wanders and slips away, a wizard (sometimes two) on a broomstick, an owl, or, rarely, a silver
+ * stag Patronus. Each kind can be switched off
  * in Settings. Separately, {@link #castSpell} fires a burst of sparks and a spell name from an app
  * tile as it is opened.
  *
@@ -37,8 +36,6 @@ final class HogwartsView extends View {
             "Wingardium Leviosa", "Incendio", "Aguamenti", "Expecto Patronum"};
     private static final int[] SPELL_COLORS = {0xFFFFF3B0, 0xFFFFD34E, 0xFF7FC8FF, 0xFFB69CFF,
             0xFFE8F4FF, 0xFFFF8A3D, 0xFF58B7FF, 0xFFCFEFFF};
-    private static final String[] OWL_PHRASES = {"Owl post!", "Mischief managed", "Always",
-            "Post for you", "Turn to page 394"};
 
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint text = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -74,10 +71,9 @@ final class HogwartsView extends View {
 
     private final Wizard[] wizards = {new Wizard(), new Wizard()};
 
-    // owl with a banner
-    private float owlX, owlY, owlSpeed, owlPhase, bannerW;
+    // owl
+    private float owlX, owlY, owlSpeed, owlPhase;
     private int owlDir;
-    private String owlText = "";
 
     // patronus
     private float patX, patBase, patSpeed, patPhase;
@@ -371,34 +367,16 @@ final class HogwartsView extends View {
         owlPhase = rnd.nextFloat() * 6.28f;
         float top = flyTop() + 0.04f;
         owlY = h * (top + (0.40f - top) * rnd.nextFloat());
-        owlText = bannerText();
-        text.setTypeface(Hogwarts.bold());
-        text.setTextSize(17f * density);
-        bannerW = text.measureText(owlText) + 34f * density;
-        // The owl leaves once the banner's tail has crossed the far edge (see stepOwl).
-        bannerReach = (36f + 60f) * density + bannerW;
         owlX = owlDir > 0 ? -60f * density : w + 60f * density;
-    }
-
-    private float bannerReach;
-
-    /** Days until Christmas when that theme is on, else a short line. */
-    private String bannerText() {
-        if (withLights) { // Christmas theme on too
-            int days = ChristmasView.daysUntilChristmas(Calendar.getInstance());
-            if (days == 0) return "Happy Christmas!";
-            return days == 1 ? "1 day until Christmas" : days + " days until Christmas";
-        }
-        return OWL_PHRASES[rnd.nextInt(OWL_PHRASES.length)];
     }
 
     private boolean stepOwl(Canvas canvas, float dt, int w, long now) {
         owlX += owlDir * owlSpeed * dt;
-        if ((owlDir > 0 && owlX > w + bannerReach) || (owlDir < 0 && owlX < -bannerReach)) return true;
+        float margin = 60f * density;
+        if ((owlDir > 0 && owlX > w + margin) || (owlDir < 0 && owlX < -margin)) return true;
         float d = density;
         float bob = (float) Math.sin(now / 520.0 + owlPhase) * 7f * d;
         float y = owlY + bob;
-        drawBanner(canvas, owlX, y, now);
 
         canvas.save();
         canvas.translate(owlX, y);
@@ -466,52 +444,6 @@ final class HogwartsView extends View {
         paint.setColor(0xFF8A8372);
         canvas.drawPath(path, paint);
         canvas.restore();
-    }
-
-    /** A parchment banner towed on two cords behind the owl, rippling; the text is never mirrored. */
-    private void drawBanner(Canvas canvas, float ox, float oy, long now) {
-        float d = density;
-        float dir = owlDir;
-        float frontX = ox - dir * 38f * d;
-        float cy = oy + 18f * d;
-        float bh = 28f * d;
-        float feetX = ox, feetY = oy + 10f * d;
-
-        paint.setStyle(Paint.Style.STROKE);
-        paint.setStrokeWidth(1.2f * d);
-        paint.setColor(0xFF6B4423);
-        float w0 = (float) Math.sin(now / 260.0 + owlPhase) * 1.5f * d;
-        canvas.drawLine(feetX, feetY, frontX, cy - bh / 2 + w0, paint);
-        canvas.drawLine(feetX, feetY, frontX, cy + bh / 2 + w0, paint);
-
-        final int n = 10;
-        path.reset();
-        for (int i = 0; i <= n; i++) {
-            float t = i / (float) n;
-            float wave = (float) Math.sin(now / 260.0 - t * 5.0 + owlPhase) * 5f * d * (0.25f + t);
-            float x = frontX - dir * t * bannerW;
-            if (i == 0) path.moveTo(x, cy - bh / 2 + wave);
-            else path.lineTo(x, cy - bh / 2 + wave);
-        }
-        for (int i = n; i >= 0; i--) {
-            float t = i / (float) n;
-            float wave = (float) Math.sin(now / 260.0 - t * 5.0 + owlPhase) * 5f * d * (0.25f + t);
-            path.lineTo(frontX - dir * t * bannerW, cy + bh / 2 + wave);
-        }
-        path.close();
-        paint.setStyle(Paint.Style.FILL);
-        paint.setColor(Hogwarts.PARCHMENT_TOP);
-        canvas.drawPath(path, paint);
-        paint.setStyle(Paint.Style.STROKE);
-        paint.setStrokeWidth(1.2f * d);
-        paint.setColor(0xFF8A6A12);
-        canvas.drawPath(path, paint);
-
-        float wmid = (float) Math.sin(now / 260.0 - 2.5 + owlPhase) * 5f * d * 0.75f;
-        text.setTypeface(Hogwarts.bold()); // the spell text shares this paint
-        text.setTextSize(17f * d);
-        text.setColor(Hogwarts.INK);
-        canvas.drawText(owlText, frontX - dir * bannerW / 2f, cy + wmid + 6f * d, text);
     }
 
     // ------------------------------------------------------------ patronus

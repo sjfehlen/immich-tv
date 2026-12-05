@@ -141,8 +141,7 @@ public final class SettingsActivity extends Activity {
         flag(hp, "Spell on launch", () -> prefs.hpSpells, on -> prefs.hpSpells = on, false);
         flag(hp, "Golden snitch", () -> prefs.hpSnitch, on -> prefs.hpSnitch = on, false);
         flag(hp, "Wizards on brooms", () -> prefs.hpWizards, on -> prefs.hpWizards = on, false);
-        flag(hp, "Owl post", () -> prefs.hpOwl, on -> prefs.hpOwl = on, false)
-                .detail("Days until Christmas when that theme is on");
+        flag(hp, "Owl", () -> prefs.hpOwl, on -> prefs.hpOwl = on, false);
         flag(hp, "Patronus", () -> prefs.hpPatronus, on -> prefs.hpPatronus = on, false);
         flag(hp, "Hogwarts font", () -> prefs.hpFont, on -> prefs.hpFont = on, true);
 

@@ -53,14 +53,13 @@ leather panels with gold trim and serif type on every screen (home, Settings, Al
 playing); focused tiles get a gold rim and a gold-glowing shadow instead of the gloss. Over the home
 screen gold dust drifts up, and every half minute or so one easter egg visits (never two at once):
 a golden snitch that wanders for a few seconds and slips away, a wizard (occasionally two) on a
-broomstick, an owl towing a banner with the days until Christmas (a short line when Christmas mode
-is off), or, rarely, a silver stag Patronus. Opening an app tile casts a spell: sparks and the
+broomstick, an owl, or, rarely, a silver stag Patronus. Opening an app tile casts a spell: sparks and the
 spell's name rise from the tile, then the app opens. Photos get a gilt frame (left out when Christmas mode is on too), a candle-lit
 vignette and a slow drift ("moving portraits"), the clock sits on aged parchment in ink, and type
 is Cinzel (bundled under the SIL OFL, see `app/src/main/assets/fonts/OFL-Cinzel.txt`).
 
 Each of these has its own On/Off row under Settings → **Harry Potter**: Harry Potter mode, Moving
-portraits, Parchment clock, Spell on launch, Golden snitch, Wizards on brooms, Owl post, Patronus
+portraits, Parchment clock, Spell on launch, Golden snitch, Wizards on brooms, Owl, Patronus
 and Hogwarts font. The TV screensaver gets the same overlays, frame and countdown, so the
 photo-only screen keeps both themes. It is independent of *Christmas theme* and the two combine:
 snow and lights stay, flyers keep below the light string, the clock shrinks to a small round
