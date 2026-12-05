@@ -48,6 +48,14 @@ photos and the clock; the first key press only brings it back.
 The slideshow runs only while the home screen is visible. *Christmas theme* (Settings → Home screen, off by default) adds falling snow, twinkling string lights, a days-until-Christmas countdown under the time and a festive fallback gradient. Turn the photos off under
 *Home screen background* in Settings.
 
+*Harry Potter mode* (Settings → Home screen, off by default) swaps the glass look for candle-lit
+leather panels with gold trim and serif type on every screen (home, Settings, All apps, menus, now
+playing); focused tiles get a gold rim and a gold-glowing shadow instead of the gloss. Over the home
+screen a golden snitch darts around leaving a trail, candles float and flicker, and gold dust drifts
+up. It is independent of *Christmas theme* and the two combine: snow and lights stay, the candles
+hang below the light string, the snitch flies over the snow, and the countdown reads
+"N days until Christmas at Hogwarts".
+
 On the Chromecast with Google TV the stock launcher (`launcherx`) and the setup app
 (`setupwraith`) must stay enabled: disabling them breaks phone casting after a reboot, and
 disabling setupwraith can delete a saved Wi-Fi network (see

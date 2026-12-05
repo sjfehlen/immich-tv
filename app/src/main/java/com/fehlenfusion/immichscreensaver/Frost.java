@@ -44,8 +44,18 @@ final class Frost {
         target.postDelayed(refresh, 60);
     }
 
+    /** Re-reads the theme: leather and gold trim in Harry Potter mode, the blurred glass otherwise. */
+    void restyle() {
+        target.removeCallbacks(refresh);
+        target.setBackground(layers(null));
+        if (snapshot != null) snapshot.recycle();
+        snapshot = null;
+        refreshSoon();
+    }
+
     void refresh() {
         View src = source;
+        if (Hogwarts.active) return; // leather panels need no photo behind them
         if (src == null || target.getVisibility() != View.VISIBLE || target.getWidth() == 0
                 || src.getWidth() == 0 || !(target.getParent() instanceof View)) return;
         // Untransformed position (parent + layout offset), so a focus zoom doesn't shift the crop.
@@ -84,6 +94,13 @@ final class Frost {
     }
 
     private Drawable layers(Drawable blurred) {
+        if (Hogwarts.active) {
+            GradientDrawable leather = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+                    new int[]{Hogwarts.LEATHER_TOP, Hogwarts.LEATHER_BOTTOM});
+            leather.setCornerRadius(radius);
+            leather.setStroke(Tiles.dp(target.getContext(), 1), 0x99D4AF37);
+            return leather;
+        }
         GradientDrawable tint = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
                 blurred == null ? new int[]{0xB3202430, 0xCC181B22} : new int[]{0x40141820, 0x59101318});
         tint.setCornerRadius(radius);

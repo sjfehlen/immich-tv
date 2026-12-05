@@ -60,6 +60,11 @@ final class ChristmasView extends View {
         return days == 1 ? "1 day until Christmas" : days + " days until Christmas";
     }
 
+    /** The countdown line when Harry Potter mode is on as well. */
+    static String hogwartsCountdownLabel(int days) {
+        return days == 0 ? "Happy Christmas from Hogwarts!" : countdownLabel(days) + " at Hogwarts";
+    }
+
     void setActive(boolean on) {
         setVisibility(on ? VISIBLE : GONE);
     }

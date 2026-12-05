@@ -60,7 +60,7 @@ final class NowPlayingView extends LinearLayout {
         text.setOrientation(VERTICAL);
         text.setPadding(Tiles.dp(c, 10), 0, Tiles.dp(c, 6), 0);
         title = Tiles.label(c, "", 13, Color.WHITE);
-        title.setTypeface(Tiles.MEDIUM);
+        title.setTypeface(Tiles.medium());
         artist = Tiles.label(c, "", 11, 0xB3FFFFFF);
         for (TextView t : new TextView[]{title, artist}) {
             t.setSingleLine(true);
@@ -115,6 +115,11 @@ final class NowPlayingView extends LinearLayout {
     void clear() {
         art.setImageDrawable(null);
         frost.clear();
+    }
+
+    /** Re-reads the theme (glass or Harry Potter leather) after the setting changed. */
+    void restyle() {
+        frost.restyle();
     }
 
     /** Re-snapshot the frosted backdrop (call when the photo behind changes). */

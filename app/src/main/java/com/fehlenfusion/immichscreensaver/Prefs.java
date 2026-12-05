@@ -29,6 +29,11 @@ final class Prefs {
     boolean homePhotos = true;
     /** Christmas look on the home screen: snow, lights, countdown, festive fallback gradient. */
     boolean christmas = false;
+    /**
+     * Harry Potter look: golden snitch, floating candles, leather-and-gold panels in place of the
+     * glass. Independent of {@link #christmas}; both can be on at once.
+     */
+    boolean harryPotter = false;
     /** Seconds of no remote input before the home screen fades to photos only; 0 = never. */
     int homeIdleSec = 30;
     static final int[] IDLE_SEC = {15, 30, 60, 120, 0};
@@ -45,12 +50,15 @@ final class Prefs {
         r.dim = p.getBoolean("dim", r.dim);
         r.homePhotos = p.getBoolean("homePhotos", r.homePhotos);
         r.christmas = p.getBoolean("christmas", r.christmas);
+        r.harryPotter = p.getBoolean("harryPotter", r.harryPotter);
+        Hogwarts.active = r.harryPotter; // the drawing helpers read this, so it tracks every load
         r.homeIdleSec = Math.max(0, p.getInt("homeIdle", r.homeIdleSec));
         if (r.durationSec < 5) r.durationSec = 20;
         return r;
     }
 
     void save(Context ctx) {
+        Hogwarts.active = harryPotter;
         ctx.getSharedPreferences(FILE, Context.MODE_PRIVATE).edit()
                 .putInt("duration", durationSec)
                 .putInt("style", style)
@@ -61,6 +69,7 @@ final class Prefs {
                 .putBoolean("dim", dim)
                 .putBoolean("homePhotos", homePhotos)
                 .putBoolean("christmas", christmas)
+                .putBoolean("harryPotter", harryPotter)
                 .putInt("homeIdle", homeIdleSec)
                 .apply();
     }

@@ -33,6 +33,11 @@ final class Tiles {
     static final Typeface MEDIUM = Typeface.create("sans-serif-medium", Typeface.NORMAL);
     private static final float TILT_DEG = 7f;
 
+    /** The one title weight: medium sans, or bold serif in Harry Potter mode. */
+    static Typeface medium() {
+        return Hogwarts.active ? Hogwarts.SERIF_BOLD : MEDIUM;
+    }
+
     /** Last D-pad key on the home/all-apps screens, so a newly focused tile can tilt toward it. */
     static int lastNavKey;
 
@@ -54,7 +59,7 @@ final class Tiles {
             tile.addView(iv, new FrameLayout.LayoutParams(-1, -1));
         } else {
             GradientDrawable bg = new GradientDrawable();
-            bg.setColor(0xFF1E2433);
+            bg.setColor(Hogwarts.pick(0xFF1E2433, Hogwarts.LEATHER));
             tile.setBackground(bg);
             LinearLayout inner = new LinearLayout(c);
             inner.setOrientation(LinearLayout.VERTICAL);
@@ -102,10 +107,11 @@ final class Tiles {
     private static View utilityTile(Context c, int iconRes, String description) {
         FrameLayout tile = baseTile(c);
         tile.setContentDescription(description);
-        tile.setBackgroundColor(0xFF45484F);
+        tile.setBackgroundColor(Hogwarts.pick(0xFF45484F, Hogwarts.LEATHER));
         ImageView icon = new ImageView(c);
         icon.setImageResource(iconRes);
         icon.setAlpha(0.85f);
+        if (Hogwarts.active) icon.setColorFilter(Hogwarts.GOLD);
         tile.addView(icon, new FrameLayout.LayoutParams(dp(c, 26), dp(c, 26), Gravity.CENTER));
         return tile;
     }
@@ -118,7 +124,7 @@ final class Tiles {
         FrameLayout card = baseTile(c);
         card.setContentDescription(title);
         GradientDrawable bg = new GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                new int[]{0xFF2A3042, 0xFF161A24});
+                Hogwarts.active ? new int[]{0xFF3A2418, 0xFF1A1009} : new int[]{0xFF2A3042, 0xFF161A24});
         card.setBackground(bg);
         ImageView img = new ImageView(c);
         img.setTag("img");
@@ -136,7 +142,7 @@ final class Tiles {
         TextView t = label(c, title, 13, Color.WHITE);
         t.setSingleLine(true);
         t.setEllipsize(android.text.TextUtils.TruncateAt.END);
-        t.setTypeface(MEDIUM);
+        t.setTypeface(medium());
         text.addView(t);
         if (subtitle != null && !subtitle.isEmpty()) {
             TextView st = label(c, subtitle, 11, 0xD9FFFFFF);
@@ -164,7 +170,7 @@ final class Tiles {
         FrameLayout tile = baseTile(c);
         tile.setContentDescription("View all " + libraryName);
         tile.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-                new int[]{0xFF2A2E37, 0xFF1C1F26}));
+                Hogwarts.active ? new int[]{0xFF3A2418, 0xFF1A1009} : new int[]{0xFF2A2E37, 0xFF1C1F26}));
         LinearLayout inner = new LinearLayout(c);
         inner.setOrientation(LinearLayout.VERTICAL);
         inner.setGravity(Gravity.CENTER);
@@ -173,7 +179,7 @@ final class Tiles {
         inner.addView(arrow);
         TextView t = label(c, "View all", 14, Color.WHITE);
         t.setGravity(Gravity.CENTER);
-        t.setTypeface(MEDIUM);
+        t.setTypeface(medium());
         inner.addView(t);
         TextView n = label(c, libraryName, 12, 0xB3FFFFFF);
         n.setGravity(Gravity.CENTER);
@@ -211,6 +217,17 @@ final class Tiles {
 
     /** Soft gloss: light falling on the top of a focused tile, fading out before the middle. */
     static Drawable gloss(Context c, float radius, float width) {
+        if (Hogwarts.active) {
+            // Candle glow instead of gloss: a gold rim and a warm wash from the top.
+            GradientDrawable glow = new GradientDrawable();
+            glow.setGradientType(GradientDrawable.RADIAL_GRADIENT);
+            glow.setColors(new int[]{0x40FFE08A, 0x14FFC857, 0x00FFC857});
+            glow.setGradientCenter(0.35f, 0f);
+            glow.setGradientRadius(width * 0.75f);
+            glow.setCornerRadius(radius);
+            glow.setStroke(Math.max(1, Math.round(radius / 5f)), Hogwarts.GOLD);
+            return glow;
+        }
         GradientDrawable gloss = new GradientDrawable();
         gloss.setGradientType(GradientDrawable.RADIAL_GRADIENT);
         gloss.setColors(new int[]{0x38FFFFFF, 0x10FFFFFF, 0x00FFFFFF});
@@ -236,6 +253,9 @@ final class Tiles {
                     .setInterpolator(new OvershootInterpolator(1.1f))
                     .setDuration(320);
             v.setElevation(elevation);
+            if (Hogwarts.active && android.os.Build.VERSION.SDK_INT >= 28) {
+                v.setOutlineSpotShadowColor(Hogwarts.GOLD); // the shadow glows gold
+            }
         } else {
             v.animate().scaleX(1f).scaleY(1f).rotationY(0f).translationY(0f)
                     .setInterpolator(new DecelerateInterpolator())
@@ -247,8 +267,9 @@ final class Tiles {
     static TextView label(Context c, String s, int sp, int color) {
         TextView t = new TextView(c);
         t.setText(s);
-        t.setTextColor(color);
+        t.setTextColor(Hogwarts.tint(color));
         t.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp);
+        if (Hogwarts.active) t.setTypeface(Hogwarts.SERIF);
         shadow(t);
         return t;
     }

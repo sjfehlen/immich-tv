@@ -26,8 +26,10 @@ final class Glass {
     /** Tint for a card sitting on an already-blurred backdrop: reads as the same frosted glass. */
     static Drawable card(Context c) {
         GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-                new int[]{0x4D262B38, 0x66181B22});
+                Hogwarts.active ? new int[]{Hogwarts.LEATHER_TOP, Hogwarts.LEATHER_BOTTOM}
+                        : new int[]{0x4D262B38, 0x66181B22});
         g.setCornerRadius(Tiles.dp(c, Tiles.RADIUS_DP));
+        if (Hogwarts.active) g.setStroke(Tiles.dp(c, 1), 0x99D4AF37); // gold trim
         return g;
     }
 
@@ -43,8 +45,12 @@ final class Glass {
     /** Small muted heading above a card. */
     static TextView header(Context c, String s) {
         TextView t = Tiles.label(c, s, 14, 0xA6FFFFFF);
-        t.setTypeface(Tiles.MEDIUM);
+        t.setTypeface(Tiles.medium());
         t.setLetterSpacing(0.03f);
+        if (Hogwarts.active) {
+            t.setTextColor(Hogwarts.GOLD);
+            t.setLetterSpacing(0.08f);
+        }
         t.setPadding(Tiles.dp(c, 14), Tiles.dp(c, 22), 0, Tiles.dp(c, 8));
         return t;
     }
@@ -99,7 +105,8 @@ final class Glass {
         r.addView(text, new LinearLayout.LayoutParams(0, -2, 1f));
 
         TextView v = Tiles.label(c, "", 16, 0xFFFFFFFF);
-        v.setTextColor(states(0xF2FFFFFF, 0x99FFFFFF));
+        v.setTextColor(Hogwarts.active ? states(Hogwarts.GOLD_SOFT, Hogwarts.GOLD)
+                : states(0xF2FFFFFF, 0x99FFFFFF));
         v.setDuplicateParentStateEnabled(true);
         v.setGravity(Gravity.END);
         v.setSingleLine(true);
@@ -120,20 +127,25 @@ final class Glass {
 
     static ColorStateList states(int focused, int normal) {
         return new ColorStateList(new int[][]{{android.R.attr.state_focused}, {}},
-                new int[]{focused, normal});
+                new int[]{Hogwarts.tint(focused), Hogwarts.tint(normal)});
     }
 
     private static StateListDrawable rowBackground(Context c) {
         float r = Tiles.dp(c, ROW_RADIUS_DP);
+        boolean hp = Hogwarts.active;
         GradientDrawable lit = new GradientDrawable();
-        lit.setColor(0x38FFFFFF);
+        lit.setColor(hp ? 0x40D4AF37 : 0x38FFFFFF);
         lit.setCornerRadius(r);
         GradientDrawable pressed = new GradientDrawable();
-        pressed.setColor(0x52FFFFFF);
+        pressed.setColor(hp ? 0x66D4AF37 : 0x52FFFFFF);
         pressed.setCornerRadius(r);
         GradientDrawable selected = new GradientDrawable();
-        selected.setColor(0x17FFFFFF);
+        selected.setColor(hp ? 0x1AD4AF37 : 0x17FFFFFF);
         selected.setCornerRadius(r);
+        if (hp) { // the lit row carries a gold rim, like the focused tiles
+            lit.setStroke(Tiles.dp(c, 1), 0xCCD4AF37);
+            pressed.setStroke(Tiles.dp(c, 1), Hogwarts.GOLD);
+        }
         StateListDrawable s = new StateListDrawable();
         s.addState(new int[]{android.R.attr.state_pressed}, pressed);
         s.addState(new int[]{android.R.attr.state_focused}, lit);

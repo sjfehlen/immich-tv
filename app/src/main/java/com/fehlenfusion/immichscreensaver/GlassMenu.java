@@ -56,7 +56,7 @@ final class GlassMenu extends FrameLayout {
         panel.setElevation(Tiles.dp(c, 22));
         if (title != null) {
             TextView t = Tiles.label(c, title, 13, 0xA6FFFFFF);
-            t.setTypeface(Tiles.MEDIUM);
+            t.setTypeface(Tiles.medium());
             t.setSingleLine(true);
             t.setPadding(Tiles.dp(c, 14), Tiles.dp(c, 6), Tiles.dp(c, 14), Tiles.dp(c, 4));
             panel.addView(t);

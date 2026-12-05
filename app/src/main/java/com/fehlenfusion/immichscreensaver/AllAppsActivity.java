@@ -45,7 +45,7 @@ public final class AllAppsActivity extends Activity {
         root.addView(page, new FrameLayout.LayoutParams(-1, -1));
 
         TextView title = Tiles.label(this, "All apps", 32, Color.WHITE);
-        title.setTypeface(Tiles.MEDIUM);
+        title.setTypeface(Tiles.medium());
         page.addView(title);
         TextView hint = Tiles.label(this, "Apps marked \u2713 are on Home. Hold OK to add or remove one.",
                 14, 0xB3FFFFFF);
@@ -151,14 +151,15 @@ public final class AllAppsActivity extends Activity {
     private View homeBadge() {
         TextView b = new TextView(this);
         b.setText("\u2713");
-        b.setTextColor(Color.WHITE);
+        b.setTextColor(Hogwarts.pick(Color.WHITE, Hogwarts.GOLD));
         b.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
-        b.setTypeface(Tiles.MEDIUM);
+        b.setTypeface(Tiles.medium());
         b.setGravity(Gravity.CENTER);
         b.setIncludeFontPadding(false);
         GradientDrawable bg = new GradientDrawable();
         bg.setShape(GradientDrawable.OVAL);
-        bg.setColor(0x99101318);
+        bg.setColor(Hogwarts.pick(0x99101318, 0xE61A1009));
+        if (Hogwarts.active) bg.setStroke(Tiles.dp(this, 1), Hogwarts.GOLD);
         b.setBackground(bg);
         return b;
     }
@@ -175,7 +176,7 @@ public final class AllAppsActivity extends Activity {
         if (tile == null || !(tile.getParent() instanceof LinearLayout)) return;
         LinearLayout cell = (LinearLayout) tile.getParent();
         if (cell.getChildCount() < 2 || !(cell.getChildAt(1) instanceof TextView)) return;
-        ((TextView) cell.getChildAt(1)).setTextColor(lit ? Color.WHITE : 0xB3FFFFFF);
+        ((TextView) cell.getChildAt(1)).setTextColor(Hogwarts.tint(lit ? Color.WHITE : 0xB3FFFFFF));
     }
 
     private void toggleFavorite(final AppsRepo.App a, View tile) {

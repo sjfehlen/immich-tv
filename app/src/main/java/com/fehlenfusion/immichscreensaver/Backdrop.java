@@ -22,14 +22,15 @@ final class Backdrop {
     Backdrop(Activity activity, FrameLayout root) {
         this.activity = activity;
         root.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                new int[]{0xFF262B3D, 0xFF10131C}));
+                Hogwarts.active ? new int[]{0xFF1B1F3A, 0xFF0A0A12} : new int[]{0xFF262B3D, 0xFF10131C}));
         image = new ImageView(activity);
         image.setScaleType(ImageView.ScaleType.CENTER_CROP);
         image.setAlpha(0f);
         root.addView(image, new FrameLayout.LayoutParams(-1, -1));
         View shade = new View(activity);
         shade.setBackground(new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
-                new int[]{0x99080B14, 0x59080B14, 0x14080B14}));
+                Hogwarts.active ? new int[]{0xB3120A06, 0x73120A06, 0x2E120A06}
+                        : new int[]{0x99080B14, 0x59080B14, 0x14080B14}));
         root.addView(shade, new FrameLayout.LayoutParams(-1, -1));
     }
 
@@ -65,7 +66,7 @@ final class Backdrop {
                 image.setImageBitmap(result);
                 if (bitmap != null) bitmap.recycle();
                 bitmap = result;
-                image.animate().alpha(1f).setDuration(800);
+                image.animate().alpha(Hogwarts.active ? 0.5f : 1f).setDuration(800);
             });
         }, "immich-backdrop").start();
     }

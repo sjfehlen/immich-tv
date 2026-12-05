@@ -26,7 +26,7 @@ public final class SettingsActivity extends Activity {
     private Backdrop backdrop;
     private TextView subtitle;
     private Glass.Row preview, order, duration, style, zoom, clock, info, dim;
-    private Glass.Row homeBg, idle, christmas;
+    private Glass.Row homeBg, idle, christmas, harryPotter;
     private Glass.Row immich, albums, jellyfin, homeAssistant;
     private Glass.Row screensaverStatus, nowPlayingStatus, homeButtonStatus;
     private ScrollView content;
@@ -81,7 +81,7 @@ public final class SettingsActivity extends Activity {
         columns.addView(side, new LinearLayout.LayoutParams(dp(340), -1));
 
         TextView title = Tiles.label(this, "Settings", 32, Color.WHITE);
-        title.setTypeface(Tiles.MEDIUM);
+        title.setTypeface(Tiles.medium());
         title.setPadding(dp(14), 0, 0, 0);
         side.addView(title);
         subtitle = Tiles.label(this, "", 14, 0xB3FFFFFF);
@@ -121,6 +121,11 @@ public final class SettingsActivity extends Activity {
         homeBg = Glass.add(home, Glass.row(this, "Background", v -> { prefs.homePhotos = !prefs.homePhotos; save(); }));
         idle = Glass.add(home, Glass.row(this, "Hide apps when idle", v -> { prefs.nextIdle(); save(); }));
         christmas = Glass.add(home, Glass.row(this, "Christmas theme", v -> { prefs.christmas = !prefs.christmas; save(); }));
+        harryPotter = Glass.add(home, Glass.row(this, "Harry Potter mode", v -> {
+            prefs.harryPotter = !prefs.harryPotter;
+            save();
+            recreate(); // every card and row here is drawn in the new look
+        }));
 
         LinearLayout accounts = section(list, "Accounts");
         jellyfin = Glass.add(accounts, Glass.row(this, "Jellyfin",
@@ -220,6 +225,7 @@ public final class SettingsActivity extends Activity {
         homeBg.value(prefs.homePhotos ? "Photos" : "Gradient");
         idle.value(Prefs.idleLabel(prefs.homeIdleSec));
         christmas.value(onOff(prefs.christmas));
+        harryPotter.value(onOff(prefs.harryPotter));
         JellyfinConfig jf = JellyfinConfig.load(this);
         jellyfin.value(jf.isConnected()
                 ? (jf.userName == null || jf.userName.isEmpty() ? "Connected" : jf.userName) : "Set up");

@@ -65,8 +65,13 @@ public final class HomeActivity extends Activity {
     private NowPlaying nowPlaying;
     private NowPlayingView npView;
     private ChristmasView xmas;
+    private HogwartsView hogwarts;
     private TextView countdown;
+    private TextClock dateView, timeView;
     private boolean themeOn;
+    private boolean hogwartsOn;
+    /** Which look the Settings / All apps tiles were built in; they are rebuilt when it changes. */
+    private boolean utilityTilesHogwarts;
     private final Runnable tickCountdown = this::updateCountdown;
 
     private final Handler handler = new Handler(Looper.getMainLooper());
@@ -84,12 +89,15 @@ public final class HomeActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         nowPlaying = new NowPlaying(this, this::onNowPlaying);
+        Prefs.load(this); // sets Hogwarts.active before any view is built
         setContentView(buildLayout());
     }
 
     @Override
     protected void onStart() {
         super.onStart();
+        Prefs.load(this); // refreshes Hogwarts.active, which the tiles below are drawn from
+        if (utilityTilesHogwarts != Hogwarts.active) makeUtilityTiles();
         nowPlaying.start();
         startPhotos();
         loadApps();
@@ -110,7 +118,7 @@ public final class HomeActivity extends Activity {
         super.onResume();
         Prefs prefs = Prefs.load(this);
         idleSec = prefs.homeIdleSec;
-        applyTheme(prefs.christmas);
+        applyTheme(prefs.christmas, prefs.harryPotter);
         showChrome(false);
     }
 
@@ -295,7 +303,7 @@ public final class HomeActivity extends Activity {
             view.setOrientation(LinearLayout.VERTICAL);
             view.setClipChildren(false);
             TextView header = Tiles.label(HomeActivity.this, title, 16, 0xE6FFFFFF);
-            header.setTypeface(Tiles.MEDIUM);
+            header.setTypeface(Tiles.medium());
             header.setPadding(0, Tiles.dp(HomeActivity.this, 6), 0, 0);
             view.addView(header);
             scroll = new HorizontalScrollView(HomeActivity.this);
@@ -508,13 +516,13 @@ public final class HomeActivity extends Activity {
         clockFrost.setSource(photoHost);
         // Same type system as the cards: medium for the date line, regular numerals (light looked
         // thin next to the card's medium titles).
-        TextClock date = new TextClock(this);
+        TextClock date = dateView = new TextClock(this);
         date.setFormat12Hour("EEEE, MMMM d");
         date.setFormat24Hour("EEEE, MMMM d");
         styleClock(date, 16, 0xD9FFFFFF);
-        date.setTypeface(Tiles.MEDIUM);
+        date.setTypeface(Tiles.medium());
         face.addView(date);
-        TextClock time = new TextClock(this);
+        TextClock time = timeView = new TextClock(this);
         time.setFormat12Hour("h:mm");
         time.setFormat24Hour("H:mm");
         styleClock(time, 60, Color.WHITE);
@@ -524,7 +532,7 @@ public final class HomeActivity extends Activity {
         face.addView(time);
         countdown = new TextView(this);
         styleClock(countdown, 16, 0xFFFFD54F);
-        countdown.setTypeface(Tiles.MEDIUM);
+        countdown.setTypeface(Tiles.medium());
         countdown.setVisibility(View.GONE);
         face.addView(countdown);
         clock.addView(face, new LinearLayout.LayoutParams(-2, -2));
@@ -593,35 +601,73 @@ public final class HomeActivity extends Activity {
         column.addView(media, new LinearLayout.LayoutParams(-1, -2));
 
         // Settings: a muted tile at the end of the app row (added in buildFavorites).
+        makeUtilityTiles();
+        chrome = new View[]{bottom, pager}; // the clock stays when idle
+        // Snow and lights, then candles and the snitch, sit above everything and ignore input;
+        // each is shown only with its theme on. The snitch is drawn last so it flies over the snow.
+        xmas = new ChristmasView(this);
+        xmas.setVisibility(View.GONE);
+        root.addView(xmas, new FrameLayout.LayoutParams(-1, -1));
+        hogwarts = new HogwartsView(this);
+        hogwarts.setVisibility(View.GONE);
+        root.addView(hogwarts, new FrameLayout.LayoutParams(-1, -1));
+        return root;
+    }
+
+    /** The muted All apps and Settings tiles that close the row, in the current look. */
+    private void makeUtilityTiles() {
+        utilityTilesHogwarts = Hogwarts.active;
         settingsTile = Tiles.settingsTile(this);
         settingsTile.setOnClickListener(v -> showMenu());
         appsTile = Tiles.appsTile(this);
         appsTile.setOnClickListener(v -> start(new Intent(this, AllAppsActivity.class)));
-        chrome = new View[]{bottom, pager}; // the clock stays when idle
-        // Snow and lights sit above everything and ignore input; shown only with the theme on.
-        xmas = new ChristmasView(this);
-        xmas.setVisibility(View.GONE);
-        root.addView(xmas, new FrameLayout.LayoutParams(-1, -1));
-        return root;
     }
 
-    /** Refreshes the days-to-Christmas line and re-runs each minute while the theme is on and shown. */
+    /** Refreshes the countdown line and re-runs each minute while the Christmas theme is on and shown. */
     private void updateCountdown() {
         handler.removeCallbacks(tickCountdown);
         if (!themeOn) return;
-        countdown.setText(ChristmasView.countdownLabel(ChristmasView.daysUntilChristmas(Calendar.getInstance())));
+        int days = ChristmasView.daysUntilChristmas(Calendar.getInstance());
+        countdown.setText(hogwartsOn ? ChristmasView.hogwartsCountdownLabel(days)
+                : ChristmasView.countdownLabel(days));
         handler.postDelayed(tickCountdown, 60_000L);
     }
 
-    /** Christmas theme on/off: overlay, countdown and the gradient shown when photos are off or offline. */
-    private void applyTheme(boolean christmas) {
+    /**
+     * Christmas and Harry Potter themes, independent and combinable: overlays, the countdown (which
+     * gains "at Hogwarts" when both are on), the clock's type and panels, and the gradient shown
+     * when photos are off or offline.
+     */
+    private void applyTheme(boolean christmas, boolean harryPotter) {
+        boolean restyle = harryPotter != hogwartsOn;
         xmas.setActive(christmas);
+        hogwarts.setActive(harryPotter, christmas);
         themeOn = christmas;
+        hogwartsOn = harryPotter;
         countdown.setVisibility(christmas ? View.VISIBLE : View.GONE);
         updateCountdown();
-        rootView.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                christmas ? new int[]{0xFF0F3D2A, 0xFF7A1F2B, 0xFF10261C}
-                        : new int[]{0xFF2B3A67, 0xFF5B3A6E, 0xFF1C1B2E}));
+
+        int[] gradient;
+        if (harryPotter && christmas) gradient = new int[]{0xFF0B2A24, 0xFF5C1522, 0xFF14122B};
+        else if (harryPotter) gradient = new int[]{0xFF14182E, 0xFF3A1A1F, 0xFF0A0A12};
+        else if (christmas) gradient = new int[]{0xFF0F3D2A, 0xFF7A1F2B, 0xFF10261C};
+        else gradient = new int[]{0xFF2B3A67, 0xFF5B3A6E, 0xFF1C1B2E};
+        rootView.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR, gradient));
+
+        if (restyle) { // switched since these views were built: redraw panels and type
+            dateView.setTypeface(Tiles.medium());
+            dateView.setTextColor(Hogwarts.tint(0xD9FFFFFF));
+            timeView.setTypeface(harryPotter ? Hogwarts.SERIF : Typeface.create("sans-serif", Typeface.NORMAL));
+            timeView.setTextColor(Hogwarts.tint(Color.WHITE));
+            countdown.setTypeface(Tiles.medium());
+            for (MediaRow r : rows) {
+                TextView head = (TextView) r.view.getChildAt(0);
+                head.setTypeface(Tiles.medium());
+                head.setTextColor(Hogwarts.tint(0xE6FFFFFF));
+            }
+            clockFrost.restyle();
+            npView.restyle();
+        }
     }
 
     /** The settings tile's menu: a frosted panel floating above the tile. */
