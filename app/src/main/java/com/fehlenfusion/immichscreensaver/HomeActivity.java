@@ -71,6 +71,7 @@ public final class HomeActivity extends Activity {
     private boolean themeOn;
     private boolean hogwartsOn;
     private LinearLayout clockFace;
+    private LinearLayout clockColumn;
     private boolean spellsOn;
     private boolean casting;
     private int styleKey = -1;
@@ -542,8 +543,14 @@ public final class HomeActivity extends Activity {
         countdown.setTypeface(Tiles.medium());
         countdown.setVisibility(View.GONE);
         face.addView(countdown);
-        clock.addView(face, new LinearLayout.LayoutParams(-2, -2));
+        // The column stretches its children to the widest one, which would turn a small round
+        // clock into a pill; the holder takes the stretch and the clock inside keeps its size.
+        FrameLayout holder = new FrameLayout(this);
+        holder.setClipChildren(false);
+        holder.addView(face, new FrameLayout.LayoutParams(-1, -2));
+        clock.addView(holder, new LinearLayout.LayoutParams(-2, -2));
         clockBox = clock;
+        clockColumn = clock;
         root.addView(clock, new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.START));
 
         // Now playing (any media app): directly below the clock, part of the same block.
@@ -670,21 +677,21 @@ public final class HomeActivity extends Activity {
         if (restyle) { // switched since these views were built: redraw panels and type
             // Parchment clock: ink on paper, no drop shadow; otherwise light type on the panel.
             boolean ink = harryPotter && p.hpParchment;
-            // With both themes on the screen is already full of lights and snow: a smaller clock.
-            boolean busy = harryPotter && christmas;
-            dateView.setTextSize(TypedValue.COMPLEX_UNIT_SP, busy ? 13 : 16);
-            timeView.setTextSize(TypedValue.COMPLEX_UNIT_SP, busy ? 42 : 60);
-            countdown.setTextSize(TypedValue.COMPLEX_UNIT_SP, busy ? 13 : 16);
-            clockFace.setPadding(Tiles.dp(this, busy ? 12 : 16), Tiles.dp(this, busy ? 6 : 10),
-                    Tiles.dp(this, busy ? 14 : 20), Tiles.dp(this, busy ? 8 : 12));
+            // With both themes on the screen is already full of lights and snow: the clock
+            // becomes a small round badge at the top left, with the countdown as a caption below.
+            boolean round = harryPotter && christmas;
+            applyClockShape(round);
             dateView.setTypeface(Tiles.medium());
             dateView.setTextColor(ink ? Hogwarts.INK_SOFT : Hogwarts.tint(0xD9FFFFFF));
             timeView.setTypeface(harryPotter ? Hogwarts.bold() : Typeface.create("sans-serif", Typeface.NORMAL));
             timeView.setTextColor(ink ? Hogwarts.INK : Hogwarts.tint(Color.WHITE));
             countdown.setTypeface(Tiles.medium());
-            countdown.setTextColor(ink ? Hogwarts.INK_RED : 0xFFFFD54F);
+            // The countdown sits on the panel normally (ink red on parchment); as a caption under
+            // the round clock it is plain gold on the photo.
+            countdown.setTextColor(ink && !round ? Hogwarts.INK_RED : 0xFFFFD54F);
             for (TextView t : new TextView[]{dateView, timeView, countdown}) {
-                if (ink) t.setShadowLayer(0f, 0f, 0f, 0);
+                boolean onPaper = ink && (t != countdown || !round);
+                if (onPaper) t.setShadowLayer(0f, 0f, 0f, 0);
                 else Tiles.shadow(t);
             }
             for (MediaRow r : rows) {
@@ -694,6 +701,44 @@ public final class HomeActivity extends Activity {
             }
             clockFrost.restyle();
             npView.restyle();
+        }
+    }
+
+    /**
+     * The clock as a wide panel (date, big time, countdown) or, with both themes on, a small
+     * round badge: time and short date inside a 100 dp circle, the countdown in a caption below.
+     */
+    private void applyClockShape(boolean round) {
+        FrameLayout.LayoutParams fp = (FrameLayout.LayoutParams) clockFace.getLayoutParams();
+        fp.width = round ? Tiles.dp(this, 100) : FrameLayout.LayoutParams.MATCH_PARENT;
+        fp.height = round ? Tiles.dp(this, 100) : FrameLayout.LayoutParams.WRAP_CONTENT;
+        clockFace.setLayoutParams(fp);
+        clockFace.setGravity(round ? Gravity.CENTER : Gravity.START | Gravity.TOP);
+        if (round) clockFace.setPadding(0, 0, 0, 0);
+        else clockFace.setPadding(Tiles.dp(this, 16), Tiles.dp(this, 10), Tiles.dp(this, 20), Tiles.dp(this, 12));
+
+        String dateFormat = round ? "EEE d" : "EEEE, MMMM d";
+        dateView.setFormat12Hour(dateFormat);
+        dateView.setFormat24Hour(dateFormat);
+        dateView.setTextSize(TypedValue.COMPLEX_UNIT_SP, round ? 11 : 16);
+        timeView.setTextSize(TypedValue.COMPLEX_UNIT_SP, round ? 24 : 60);
+        countdown.setTextSize(TypedValue.COMPLEX_UNIT_SP, round ? 13 : 16);
+
+        int radius = Tiles.dp(this, round ? 50 : Tiles.RADIUS_DP);
+        Tiles.rounded(clockFace, radius);
+        clockFrost.setRadius(radius);
+
+        // Countdown: inside the panel, or a caption under the circle.
+        android.view.ViewGroup now = (android.view.ViewGroup) countdown.getParent();
+        if (round && now != clockColumn) {
+            now.removeView(countdown);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2);
+            lp.topMargin = Tiles.dp(this, 6);
+            lp.leftMargin = Tiles.dp(this, 6);
+            clockColumn.addView(countdown, 1, lp);
+        } else if (!round && now != clockFace) {
+            now.removeView(countdown);
+            clockFace.addView(countdown);
         }
     }
 

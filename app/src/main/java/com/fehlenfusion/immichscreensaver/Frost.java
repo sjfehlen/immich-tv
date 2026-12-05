@@ -20,7 +20,7 @@ final class Frost {
     private static final int SCALE = 8;
 
     private final View target;
-    private final float radius;
+    private float radius;
     private boolean parchment;
     private View source;
     private Bitmap snapshot;
@@ -43,6 +43,11 @@ final class Frost {
     void refreshSoon() {
         target.removeCallbacks(refresh);
         target.postDelayed(refresh, 60);
+    }
+
+    /** Corner radius for the panel; call {@link #restyle} afterwards to redraw it. */
+    void setRadius(float radius) {
+        this.radius = radius;
     }
 
     /** Re-reads the theme: leather and gold trim in Harry Potter mode, the blurred glass otherwise. */
