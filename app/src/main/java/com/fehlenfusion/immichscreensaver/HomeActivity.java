@@ -71,7 +71,9 @@ public final class HomeActivity extends Activity {
     private boolean themeOn;
     private boolean hogwartsOn;
     private LinearLayout clockFace;
-    private LinearLayout clockColumn;
+    private FrameLayout clockHolder;
+    /** Diameter of the round clock, and the gap before the countdown card beside it. */
+    private static final int ROUND_CLOCK_DP = 84, ROUND_GAP_DP = 8;
     private boolean spellsOn;
     private boolean casting;
     private int styleKey = -1;
@@ -550,7 +552,7 @@ public final class HomeActivity extends Activity {
         holder.addView(face, new FrameLayout.LayoutParams(-1, -2));
         clock.addView(holder, new LinearLayout.LayoutParams(-2, -2));
         clockBox = clock;
-        clockColumn = clock;
+        clockHolder = holder;
         root.addView(clock, new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.START));
 
         // Now playing (any media app): directly below the clock, part of the same block.
@@ -642,7 +644,8 @@ public final class HomeActivity extends Activity {
         handler.removeCallbacks(tickCountdown);
         if (!themeOn) return;
         int days = ChristmasView.daysUntilChristmas(Calendar.getInstance());
-        countdown.setText(hogwartsOn ? ChristmasView.hogwartsCountdownLabel(days)
+        // Both themes on: the countdown is a small card beside the round clock, so a short line.
+        countdown.setText(hogwartsOn ? ChristmasView.shortCountdownLabel(days)
                 : ChristmasView.countdownLabel(days));
         handler.postDelayed(tickCountdown, 60_000L);
     }
@@ -709,8 +712,8 @@ public final class HomeActivity extends Activity {
      */
     private void applyClockShape(boolean round) {
         FrameLayout.LayoutParams fp = (FrameLayout.LayoutParams) clockFace.getLayoutParams();
-        fp.width = round ? Tiles.dp(this, 100) : FrameLayout.LayoutParams.MATCH_PARENT;
-        fp.height = round ? Tiles.dp(this, 100) : FrameLayout.LayoutParams.WRAP_CONTENT;
+        fp.width = round ? Tiles.dp(this, ROUND_CLOCK_DP) : FrameLayout.LayoutParams.MATCH_PARENT;
+        fp.height = round ? Tiles.dp(this, ROUND_CLOCK_DP) : FrameLayout.LayoutParams.WRAP_CONTENT;
         clockFace.setLayoutParams(fp);
         clockFace.setGravity(round ? Gravity.CENTER : Gravity.START | Gravity.TOP);
         if (round) clockFace.setPadding(0, 0, 0, 0);
@@ -725,11 +728,11 @@ public final class HomeActivity extends Activity {
         String dateFormat = round ? "EEE d" : "EEEE, MMMM d";
         dateView.setFormat12Hour(dateFormat);
         dateView.setFormat24Hour(dateFormat);
-        dateView.setTextSize(TypedValue.COMPLEX_UNIT_SP, round ? 11 : 16);
-        timeView.setTextSize(TypedValue.COMPLEX_UNIT_SP, round ? 24 : 60);
-        countdown.setTextSize(TypedValue.COMPLEX_UNIT_SP, round ? 13 : 16);
+        dateView.setTextSize(TypedValue.COMPLEX_UNIT_SP, round ? 10 : 16);
+        timeView.setTextSize(TypedValue.COMPLEX_UNIT_SP, round ? 22 : 60);
+        countdown.setTextSize(TypedValue.COMPLEX_UNIT_SP, round ? 12 : 16);
 
-        int radius = Tiles.dp(this, round ? 50 : Tiles.RADIUS_DP);
+        int radius = Tiles.dp(this, round ? ROUND_CLOCK_DP / 2 : Tiles.RADIUS_DP);
         Tiles.rounded(clockFace, radius);
         clockFrost.setRadius(radius);
 
@@ -743,17 +746,19 @@ public final class HomeActivity extends Activity {
             card.setCornerRadius(Tiles.dp(this, Tiles.RADIUS_DP));
             card.setStroke(Tiles.dp(this, ink ? 2 : 1), ink ? 0xFF8A6A12 : 0x99D4AF37);
             countdown.setBackground(card);
-            countdown.setPadding(Tiles.dp(this, 12), Tiles.dp(this, 5), Tiles.dp(this, 12), Tiles.dp(this, 5));
+            countdown.setPadding(Tiles.dp(this, 10), Tiles.dp(this, 4), Tiles.dp(this, 10), Tiles.dp(this, 4));
         } else {
             countdown.setBackground(null);
             countdown.setPadding(0, 0, 0, 0);
         }
         android.view.ViewGroup now = (android.view.ViewGroup) countdown.getParent();
-        if (round && now != clockColumn) {
+        if (round && now != clockHolder) {
+            // Beside the circle, centred on it, rather than under it: less height on the screen.
             now.removeView(countdown);
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2);
-            lp.topMargin = Tiles.dp(this, 8);
-            clockColumn.addView(countdown, 1, lp);
+            FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(-2, -2,
+                    Gravity.CENTER_VERTICAL | Gravity.START);
+            lp.leftMargin = Tiles.dp(this, ROUND_CLOCK_DP + ROUND_GAP_DP);
+            clockHolder.addView(countdown, lp);
         } else if (!round && now != clockFace) {
             now.removeView(countdown);
             clockFace.addView(countdown);

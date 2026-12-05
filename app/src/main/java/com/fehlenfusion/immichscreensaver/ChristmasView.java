@@ -60,6 +60,12 @@ final class ChristmasView extends View {
         return days == 1 ? "1 day until Christmas" : days + " days until Christmas";
     }
 
+    /** A compact countdown line for the small card beside the round clock. */
+    static String shortCountdownLabel(int days) {
+        if (days == 0) return "Happy Christmas!";
+        return days == 1 ? "1 day to Christmas" : days + " days to Christmas";
+    }
+
     /** The countdown line when Harry Potter mode is on as well. */
     static String hogwartsCountdownLabel(int days) {
         return days == 0 ? "Happy Christmas from Hogwarts!" : countdownLabel(days) + " at Hogwarts";

@@ -110,6 +110,10 @@ final class NowPlayingView extends LinearLayout {
     private void applyInk() {
         boolean ink = ink();
         android.graphics.Typeface body = Hogwarts.active ? Hogwarts.regular() : null;
+        // A narrower card in Harry Potter mode: less of the screen taken by the clock block.
+        int maxText = Tiles.dp(getContext(), Hogwarts.active ? 115 : 150);
+        title.setMaxWidth(maxText);
+        artist.setMaxWidth(maxText);
         title.setTypeface(Tiles.medium());
         artist.setTypeface(body);
         hint.setTypeface(body);

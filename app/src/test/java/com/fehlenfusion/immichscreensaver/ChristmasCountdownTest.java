@@ -34,6 +34,13 @@ public class ChristmasCountdownTest {
     }
 
     @Test
+    public void shortLabels() {
+        assertEquals("20 days to Christmas", ChristmasView.shortCountdownLabel(20));
+        assertEquals("1 day to Christmas", ChristmasView.shortCountdownLabel(1));
+        assertEquals("Happy Christmas!", ChristmasView.shortCountdownLabel(0));
+    }
+
+    @Test
     public void hogwartsLabelsWhenBothThemesAreOn() {
         assertEquals("33 days until Christmas at Hogwarts", ChristmasView.hogwartsCountdownLabel(33));
         assertEquals("1 day until Christmas at Hogwarts", ChristmasView.hogwartsCountdownLabel(1));
