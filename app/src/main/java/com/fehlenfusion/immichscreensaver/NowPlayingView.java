@@ -36,6 +36,8 @@ final class NowPlayingView extends LinearLayout {
         setClipToPadding(false);   // the focused button's zoom may reach into the padding
         setClipChildren(false);
         frost = new Frost(this, radius);
+        frost.setParchment(true); // matches the parchment clock in Harry Potter mode
+        frost.restyle();
 
         art = new ImageView(c);
         art.setScaleType(ImageView.ScaleType.CENTER_CROP);
@@ -85,13 +87,40 @@ final class NowPlayingView extends LinearLayout {
         if (controls) {
             // Pushes the buttons to the right edge when the card is stretched to the clock's width.
             addView(new android.widget.Space(c), new LayoutParams(0, 0, 1f));
-            addView(button(c, R.drawable.ic_np_prev, v -> np.previous()));
+            ImageView prev = button(c, R.drawable.ic_np_prev, v -> np.previous());
             playPause = button(c, R.drawable.ic_np_pause, v -> np.playPause());
-            addView(playPause);
-            addView(button(c, R.drawable.ic_np_next, v -> np.next()));
+            ImageView next = button(c, R.drawable.ic_np_next, v -> np.next());
+            for (ImageView b : new ImageView[]{prev, playPause, next}) {
+                addView(b);
+                buttons.add(b);
+            }
         } else {
             playPause = null;
         }
+        applyInk();
+    }
+
+    private final java.util.List<ImageView> buttons = new java.util.ArrayList<>();
+
+    /** Ink on parchment (Harry Potter mode with the parchment clock), light type on glass otherwise. */
+    private static boolean ink() {
+        return Hogwarts.active && Hogwarts.parchment;
+    }
+
+    private void applyInk() {
+        boolean ink = ink();
+        android.graphics.Typeface body = Hogwarts.active ? Hogwarts.regular() : null;
+        title.setTypeface(Tiles.medium());
+        artist.setTypeface(body);
+        hint.setTypeface(body);
+        title.setTextColor(ink ? Hogwarts.INK : Hogwarts.tint(Color.WHITE));
+        artist.setTextColor(ink ? Hogwarts.INK_SOFT : Hogwarts.tint(0xB3FFFFFF));
+        hint.setTextColor(ink ? Hogwarts.INK_SOFT : Hogwarts.tint(0x99FFFFFF));
+        for (TextView t : new TextView[]{title, artist, hint}) {
+            if (ink) t.setShadowLayer(0f, 0f, 0f, 0); // no drop shadow on paper
+            else Tiles.shadow(t);
+        }
+        for (ImageView b : buttons) b.setColorFilter(ink ? Hogwarts.INK : Color.WHITE);
     }
 
     /** The view whose pixels sit behind this card (the photo layer). */
@@ -120,6 +149,7 @@ final class NowPlayingView extends LinearLayout {
     /** Re-reads the theme (glass or Harry Potter leather) after the setting changed. */
     void restyle() {
         frost.restyle();
+        applyInk();
     }
 
     /** Re-snapshot the frosted backdrop (call when the photo behind changes). */
@@ -140,14 +170,15 @@ final class NowPlayingView extends LinearLayout {
         b.setOnClickListener(l);
         final GradientDrawable disc = new GradientDrawable();
         disc.setShape(GradientDrawable.OVAL);
-        disc.setColor(0xF2FFFFFF);
         b.setOnFocusChangeListener((v, has) -> {
             ImageView iv = (ImageView) v;
+            boolean ink = ink(); // an ink disc with a parchment glyph on paper, white with dark otherwise
+            disc.setColor(ink ? Hogwarts.INK : 0xF2FFFFFF);
             iv.setBackground(has ? disc : null);
-            iv.setColorFilter(has ? 0xFF15181F : Color.WHITE);
+            iv.setColorFilter(has ? (ink ? Hogwarts.PARCHMENT_TOP : 0xFF15181F) : (ink ? Hogwarts.INK : Color.WHITE));
             Tiles.focusMotion(v, has, 1.12f, 0, has ? Tiles.dp(c, 6) : 0);
         });
-        b.setColorFilter(Color.WHITE);
+        b.setColorFilter(ink() ? Hogwarts.INK : Color.WHITE);
         int s = Tiles.dp(c, 30);
         LayoutParams lp = new LayoutParams(s, s);
         lp.leftMargin = Tiles.dp(c, 2);

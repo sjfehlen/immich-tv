@@ -686,12 +686,11 @@ public final class HomeActivity extends Activity {
             timeView.setTypeface(harryPotter ? Hogwarts.bold() : Typeface.create("sans-serif", Typeface.NORMAL));
             timeView.setTextColor(ink ? Hogwarts.INK : Hogwarts.tint(Color.WHITE));
             countdown.setTypeface(Tiles.medium());
-            // The countdown sits on the panel normally (ink red on parchment); as a caption under
-            // the round clock it is plain gold on the photo.
-            countdown.setTextColor(ink && !round ? Hogwarts.INK_RED : 0xFFFFD54F);
+            // The countdown is always on paper or leather (inside the panel, or its own card
+            // under the round clock): dark red ink on parchment, gold on leather.
+            countdown.setTextColor(ink ? Hogwarts.INK_RED : 0xFFFFD54F);
             for (TextView t : new TextView[]{dateView, timeView, countdown}) {
-                boolean onPaper = ink && (t != countdown || !round);
-                if (onPaper) t.setShadowLayer(0f, 0f, 0f, 0);
+                if (ink) t.setShadowLayer(0f, 0f, 0f, 0);
                 else Tiles.shadow(t);
             }
             for (MediaRow r : rows) {
@@ -734,13 +733,26 @@ public final class HomeActivity extends Activity {
         Tiles.rounded(clockFace, radius);
         clockFrost.setRadius(radius);
 
-        // Countdown: inside the panel, or a caption under the circle.
+        // Countdown: inside the panel, or its own small card under the circle, drawn like the
+        // clock and the now playing card (parchment with ink, or leather with gold trim).
+        boolean ink = Hogwarts.active && Hogwarts.parchment;
+        if (round) {
+            GradientDrawable card = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+                    ink ? new int[]{Hogwarts.PARCHMENT_TOP, Hogwarts.PARCHMENT_BOTTOM}
+                            : new int[]{Hogwarts.LEATHER_TOP, Hogwarts.LEATHER_BOTTOM});
+            card.setCornerRadius(Tiles.dp(this, Tiles.RADIUS_DP));
+            card.setStroke(Tiles.dp(this, ink ? 2 : 1), ink ? 0xFF8A6A12 : 0x99D4AF37);
+            countdown.setBackground(card);
+            countdown.setPadding(Tiles.dp(this, 12), Tiles.dp(this, 5), Tiles.dp(this, 12), Tiles.dp(this, 5));
+        } else {
+            countdown.setBackground(null);
+            countdown.setPadding(0, 0, 0, 0);
+        }
         android.view.ViewGroup now = (android.view.ViewGroup) countdown.getParent();
         if (round && now != clockColumn) {
             now.removeView(countdown);
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2);
-            lp.topMargin = Tiles.dp(this, 6);
-            lp.leftMargin = Tiles.dp(this, 6);
+            lp.topMargin = Tiles.dp(this, 8);
             clockColumn.addView(countdown, 1, lp);
         } else if (!round && now != clockFace) {
             now.removeView(countdown);
