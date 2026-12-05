@@ -717,6 +717,12 @@ public final class HomeActivity extends Activity {
         if (round) clockFace.setPadding(0, 0, 0, 0);
         else clockFace.setPadding(Tiles.dp(this, 16), Tiles.dp(this, 10), Tiles.dp(this, 20), Tiles.dp(this, 12));
 
+        // The rows are full width inside the face (a vertical LinearLayout's default), so centre
+        // the text itself; left-aligned it would run into the circle's curved edge.
+        int textGravity = round ? Gravity.CENTER_HORIZONTAL : Gravity.START;
+        dateView.setGravity(textGravity);
+        timeView.setGravity(textGravity);
+
         String dateFormat = round ? "EEE d" : "EEEE, MMMM d";
         dateView.setFormat12Hour(dateFormat);
         dateView.setFormat24Hour(dateFormat);
