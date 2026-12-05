@@ -13,15 +13,20 @@ import android.view.View;
  * Harry Potter "moving pictures": an ornate gilt frame around the whole photo, drawn once (it
  * never invalidates itself). {@link #candlelight} is its companion: a warm vignette whose alpha
  * the slideshow breathes slowly, so the photo seems lit by flickering candles.
+ *
+ * Compact mode (used when the Christmas theme is on too, which already fills the edges with
+ * lights and snow) halves the frame and drops the mid-edge diamonds.
  */
 final class PortraitFrame extends View {
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Path diamond = new Path();
     private final GradientDrawable shade = new GradientDrawable();
     private final float d;
+    private final boolean compact;
 
-    PortraitFrame(Context c) {
+    PortraitFrame(Context c, boolean compact) {
         super(c);
+        this.compact = compact;
         d = c.getResources().getDisplayMetrics().density;
         setFocusable(false);
         setClickable(false);
@@ -30,11 +35,12 @@ final class PortraitFrame extends View {
     @Override
     protected void onDraw(Canvas canvas) {
         int w = getWidth(), h = getHeight();
-        float t = 16f * d;
+        float k = compact ? 0.5f : 1f;
+        float t = 16f * d * k;
 
         // Inner shadow, so the photo sits behind the frame rather than on it.
-        int[] fade = {0x66000000, 0x00000000};
-        float s = 26f * d;
+        int[] fade = {compact ? 0x40000000 : 0x66000000, 0x00000000};
+        float s = 26f * d * k;
         shade.setColors(fade);
         shade.setOrientation(GradientDrawable.Orientation.TOP_BOTTOM);
         shade.setBounds(0, (int) t, w, (int) (t + s));
@@ -57,28 +63,32 @@ final class PortraitFrame extends View {
         canvas.drawRect(0, t, t, h - t, paint);
         canvas.drawRect(w - t, t, w, h - t, paint);
 
-        // Mouldings: dark outer edge, a fine soft-gold line, then the heavy gold lip.
+        // Mouldings: dark outer edge, a fine soft-gold line (full size only), then the gold lip.
         paint.setStyle(Paint.Style.STROKE);
         paint.setStrokeWidth(1.2f * d);
         paint.setColor(0xFF1A0F07);
         canvas.drawRect(0.6f * d, 0.6f * d, w - 0.6f * d, h - 0.6f * d, paint);
-        paint.setColor(Hogwarts.GOLD_SOFT);
-        paint.setAlpha(190);
-        canvas.drawRect(t - 7f * d, t - 7f * d, w - t + 7f * d, h - t + 7f * d, paint);
-        paint.setStrokeWidth(3f * d);
+        if (!compact) {
+            paint.setColor(Hogwarts.GOLD_SOFT);
+            paint.setAlpha(190);
+            canvas.drawRect(t - 7f * d, t - 7f * d, w - t + 7f * d, h - t + 7f * d, paint);
+        }
+        paint.setStrokeWidth((compact ? 2f : 3f) * d);
         paint.setColor(Hogwarts.GOLD);
         paint.setAlpha(255);
-        canvas.drawRect(t - 1.5f * d, t - 1.5f * d, w - t + 1.5f * d, h - t + 1.5f * d, paint);
+        float lip = (compact ? 1f : 1.5f) * d;
+        canvas.drawRect(t - lip, t - lip, w - t + lip, h - t + lip, paint);
 
-        // Corner bosses and a diamond at the middle of the top and bottom.
+        // Corner bosses, and in full size a diamond at the middle of the top and bottom.
         paint.setStyle(Paint.Style.FILL);
         float[][] corners = {{t, t}, {w - t, t}, {t, h - t}, {w - t, h - t}};
         for (float[] c : corners) {
             paint.setColor(Hogwarts.GOLD);
-            canvas.drawCircle(c[0], c[1], 8f * d, paint);
+            canvas.drawCircle(c[0], c[1], 8f * d * k, paint);
             paint.setColor(0xFF3A2312);
-            canvas.drawCircle(c[0], c[1], 3.2f * d, paint);
+            canvas.drawCircle(c[0], c[1], 3.2f * d * k, paint);
         }
+        if (compact) return;
         paint.setColor(Hogwarts.GOLD);
         for (int row = 0; row < 2; row++) {
             float cy = row == 0 ? t - 7f * d : h - t + 7f * d;

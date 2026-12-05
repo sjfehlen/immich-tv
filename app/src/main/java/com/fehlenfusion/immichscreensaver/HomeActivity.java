@@ -70,6 +70,7 @@ public final class HomeActivity extends Activity {
     private TextClock dateView, timeView;
     private boolean themeOn;
     private boolean hogwartsOn;
+    private LinearLayout clockFace;
     private boolean spellsOn;
     private boolean casting;
     private int styleKey = -1;
@@ -513,7 +514,7 @@ public final class HomeActivity extends Activity {
         clock.setPadding(padX, Tiles.dp(this, 36), padX, 0);
         // The date and time sit on the same frosted panel as the now playing card, and both
         // stretch to the wider of the two so they stack as one block.
-        LinearLayout face = new LinearLayout(this);
+        LinearLayout face = clockFace = new LinearLayout(this);
         face.setOrientation(LinearLayout.VERTICAL);
         face.setPadding(Tiles.dp(this, 16), Tiles.dp(this, 10), Tiles.dp(this, 20), Tiles.dp(this, 12));
         Tiles.rounded(face, Tiles.dp(this, Tiles.RADIUS_DP));
@@ -647,7 +648,8 @@ public final class HomeActivity extends Activity {
     private void applyTheme(Prefs p) {
         boolean christmas = p.christmas, harryPotter = p.harryPotter;
         // Anything that changes how the clock panel and type are drawn.
-        int key = (harryPotter ? 1 : 0) | (p.hpParchment ? 2 : 0) | (p.hpFont ? 4 : 0);
+        int key = (harryPotter ? 1 : 0) | (p.hpParchment ? 2 : 0) | (p.hpFont ? 4 : 0)
+                | (harryPotter && christmas ? 8 : 0);
         boolean restyle = key != styleKey;
         styleKey = key;
         xmas.setActive(christmas);
@@ -668,6 +670,13 @@ public final class HomeActivity extends Activity {
         if (restyle) { // switched since these views were built: redraw panels and type
             // Parchment clock: ink on paper, no drop shadow; otherwise light type on the panel.
             boolean ink = harryPotter && p.hpParchment;
+            // With both themes on the screen is already full of lights and snow: a smaller clock.
+            boolean busy = harryPotter && christmas;
+            dateView.setTextSize(TypedValue.COMPLEX_UNIT_SP, busy ? 13 : 16);
+            timeView.setTextSize(TypedValue.COMPLEX_UNIT_SP, busy ? 42 : 60);
+            countdown.setTextSize(TypedValue.COMPLEX_UNIT_SP, busy ? 13 : 16);
+            clockFace.setPadding(Tiles.dp(this, busy ? 12 : 16), Tiles.dp(this, busy ? 6 : 10),
+                    Tiles.dp(this, busy ? 14 : 20), Tiles.dp(this, busy ? 8 : 12));
             dateView.setTypeface(Tiles.medium());
             dateView.setTextColor(ink ? Hogwarts.INK_SOFT : Hogwarts.tint(0xD9FFFFFF));
             timeView.setTypeface(harryPotter ? Hogwarts.bold() : Typeface.create("sans-serif", Typeface.NORMAL));

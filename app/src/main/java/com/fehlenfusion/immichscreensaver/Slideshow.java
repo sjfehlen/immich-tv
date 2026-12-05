@@ -160,7 +160,7 @@ final class Slideshow {
             candlelight = PortraitFrame.candlelight(ctx);
             root.addView(candlelight, new FrameLayout.LayoutParams(
                     FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
-            root.addView(new PortraitFrame(ctx), new FrameLayout.LayoutParams(
+            root.addView(new PortraitFrame(ctx, prefs.christmas), new FrameLayout.LayoutParams(
                     FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
         }
 
@@ -181,11 +181,12 @@ final class Slideshow {
         TextClock time = new TextClock(ctx);
         time.setFormat12Hour("h:mm a");
         time.setFormat24Hour("H:mm"); // honours the device's 24-hour setting
-        style(time, 56);
+        boolean busy = prefs.harryPotter && prefs.christmas; // both themes: keep the clock small
+        style(time, busy ? 42 : 56);
         TextClock date = new TextClock(ctx);
         date.setFormat12Hour("EEEE, MMM d");
         date.setFormat24Hour("EEEE, MMM d");
-        style(date, 24);
+        style(date, busy ? 18 : 24);
         hint = new TextView(ctx);
         style(hint, 18);
         hint.setVisibility(View.GONE);
@@ -196,7 +197,7 @@ final class Slideshow {
         if (prefs.christmas && !embedded && prefs.clock != Prefs.CLOCK_OFF) {
             // The home screen shows this itself; on the screensaver it goes under the clock.
             TextView countdown = new TextView(ctx);
-            style(countdown, 20);
+            style(countdown, busy ? 15 : 20);
             countdown.setTextColor(0xFFFFD54F);
             int days = ChristmasView.daysUntilChristmas(java.util.Calendar.getInstance());
             countdown.setText(prefs.harryPotter ? ChristmasView.hogwartsCountdownLabel(days)
